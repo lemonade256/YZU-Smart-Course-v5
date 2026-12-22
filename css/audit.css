@@ -1,0 +1,281 @@
+/* ==========================================================================
+   YZU Smart Course v5.0 — Audit, AI Recommend, Teacher, Guide & Mobile RWD
+   ========================================================================== */
+
+/* ==================== 三層式選修規則引擎與畢業審核 ==================== */
+.tier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 12px;
+}
+.tier-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-xs);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tier-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tier-num {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+.track-selector-row { display: flex; flex-direction: column; gap: 6px; }
+.track-radio-card {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+.track-radio-card.selected {
+  border-color: var(--accent);
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.progress-row { margin-bottom: 10px; }
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  margin-bottom: 4px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.progress-track {
+  height: 7px;
+  background: var(--bg-muted);
+  border-radius: 1px;
+  overflow: hidden;
+  display: flex;
+}
+.progress-done { background: var(--accent); height: 100%; transition: width 0.25s ease; }
+.progress-planned { background: var(--ok); height: 100%; transition: width 0.25s ease; }
+.progress-pending { background: var(--warn); height: 100%; transition: width 0.25s ease; }
+
+.audit-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 12px 13px;
+}
+.stat-label { font-size: 11.5px; color: var(--ink-3); }
+.stat-value { font-size: 21px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+.stat-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; }
+
+/* ==================== 偏好推薦與自動排課（純色無漸變） ==================== */
+.rec-header-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.rec-header-box h2 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+.rec-header-box p { font-size: 13px; color: var(--ink-3); margin-bottom: 12px; }
+.rec-search-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.rec-search-row .input { flex: 1; min-width: 220px; }
+.pref-toggle-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.pref-toggle {
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pref-toggle.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+[data-theme="dark"] .pref-toggle.active { color: #0e1420; }
+
+.ai-rec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 12px;
+}
+
+/* ==================== 教師開課與系統資料工具 ==================== */
+.teacher-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+}
+.data-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+/* ==================== 使用說明 Modal ==================== */
+.guide-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.guide-tab-btn {
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.guide-tab-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+[data-theme="dark"] .guide-tab-btn.active { color: #0e1420; }
+
+.guide-step-card {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  background: var(--bg-subtle);
+  padding: 11px 14px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-xs);
+}
+.guide-step-card h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; color: var(--ink); }
+.guide-step-card p, .guide-step-card li { font-size: 12.8px; color: var(--ink-2); }
+.guide-step-card ul { padding-left: 18px; margin-top: 4px; }
+
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  margin-bottom: 8px;
+  background: var(--bg-subtle);
+}
+.faq-item summary {
+  padding: 10px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--ink);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.faq-item summary::after { content: "+"; font-family: monospace; font-size: 15px; color: var(--ink-3); }
+.faq-item[open] summary::after { content: "-"; }
+.faq-item .faq-body {
+  padding: 0 13px 11px;
+  font-size: 12.8px;
+  color: var(--ink-2);
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
+}
+
+/* ==================== 響應式設計（平板 + 手機 360px-768px 完整支援） ==================== */
+@media (max-width: 1140px) {
+  .catalog-layout,
+  .timetable-workspace { grid-template-columns: 1fr; }
+  .side-panel { position: static; }
+  .filter-grid-v5 { grid-template-columns: repeat(3, 1fr); }
+  .tier-grid { grid-template-columns: 1fr; }
+  .audit-controls, .stats-row { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  .login-screen { padding: 12px; align-items: flex-start; }
+  .login-shell { grid-template-columns: 1fr; }
+  .login-hero { padding: 22px 20px; border-right: none; border-bottom: 1px solid var(--hero-line); }
+  .login-hero h1 { font-size: 21px; }
+  .login-form-panel { padding: 20px 18px; }
+  .quick-role-grid { grid-template-columns: 1fr; max-height: 260px; }
+  .manual-login-row { grid-template-columns: 1fr; }
+
+  .topbar-inner { padding: 8px 12px; gap: 8px; }
+  .brand-subtitle { display: none; }
+  .topbar-tools { width: 100%; justify-content: flex-start; gap: 5px; }
+  .term-select { flex: 1; min-width: 150px; }
+  .user-chip { display: none; }
+
+  .nav-primary-bar { display: none; }
+  .nav-sub-inner { padding: 6px 12px; }
+
+  .main-container { padding: 12px 12px 86px; }
+  .panel { padding: 14px 13px; }
+
+  /* 手機版篩選折疊按鈕 */
+  .filter-toggle-mobile {
+    display: inline-flex;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .filter-collapsible.mobile-collapsed { display: none; }
+  .filter-grid-v5 { grid-template-columns: 1fr; }
+  .audit-controls, .stats-row, .radar-box { grid-template-columns: 1fr; }
+
+  .course-card-top { flex-direction: column; gap: 8px; }
+  .quota-box { width: 100%; text-align: left; }
+  .course-actions { width: 100%; }
+  .course-actions .btn { flex: 1; }
+
+  .timetable { min-width: 540px; }
+  .timetable td { height: 46px; }
+  .mobile-day-view.is-active-mode { display: block; }
+  .timetable-wrap.is-hidden-mobile { display: none; }
+
+  .modal-box { padding: 16px; max-height: 92vh; }
+  .drawer-panel { padding: 16px; }
+  .toast-container { left: 12px; right: 12px; bottom: 70px; max-width: none; }
+
+  /* 手機固定底部導覽列 */
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    background: var(--topbar-bg);
+    border-top: 1px solid var(--border-strong);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .mobile-nav-btn {
+    border: none;
+    background: transparent;
+    padding: 10px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-3);
+    cursor: pointer;
+    border-top: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .mobile-nav-btn.active {
+    color: var(--accent);
+    border-top-color: var(--accent);
+    background: var(--bg-subtle);
+  }
+  .mobile-nav-sub {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+}

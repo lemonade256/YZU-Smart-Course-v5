@@ -1,0 +1,150 @@
+/* ==========================================================================
+   YZU Smart Course v5.0 — Design Tokens (Light & Dark Theme)
+   設計原則：零漸變、極小方正圓角(2-3px)、克制低彩度三色系、印刷報刊式結構線
+   ========================================================================== */
+
+:root {
+  /* 中性紙張與墨色階（日間模式） */
+  --bg-page: #f4f4f1;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f9f9f7;
+  --bg-muted: #ecece8;
+  --bg-hover: #f0f2f5;
+
+  --ink: #18181b;
+  --ink-2: #3f3f46;
+  --ink-3: #71717a;
+  --ink-inverse: #ffffff;
+
+  --border: #dfdfd9;
+  --border-strong: #c7c7c0;
+  --border-dark: #27272a;
+
+  /* 單一克制主色：元智深石板藍 */
+  --accent: #1d4278;
+  --accent-hover: #15315c;
+  --accent-soft: #eef3f9;
+  --accent-border: #b8cbe3;
+
+  /* 低彩度功能語意色（僅用於關鍵狀態，不做彩虹色） */
+  --ok: #1f6b45;
+  --ok-bg: #f1f8f4;
+  --ok-border: #bddbc9;
+
+  --warn: #8c5a0b;
+  --warn-bg: #fcf8ee;
+  --warn-border: #e3cd9b;
+
+  --danger: #a62c2b;
+  --danger-bg: #fbf2f2;
+  --danger-border: #e5bcbc;
+
+  /* 課表方塊柔和底色（統一低飽和度，避免視覺雜亂） */
+  --slot-req-bg: #f3f1eb;
+  --slot-req-border: #6b5b3e;
+  --slot-req-ink: #2c261b;
+
+  --slot-elec-bg: #edf2f8;
+  --slot-elec-border: #1d4278;
+  --slot-elec-ink: #142c52;
+
+  --slot-ext-bg: #eef5f1;
+  --slot-ext-border: #2c6e49;
+  --slot-ext-ink: #19422b;
+
+  --slot-ge-bg: #f5f2f7;
+  --slot-ge-border: #5c4b73;
+  --slot-ge-ink: #312740;
+
+  --slot-pending-bg: #fcf7ea;
+  --slot-pending-border: #9a650d;
+  --slot-pending-ink: #573805;
+
+  /* 方正幾何與陰影（極度克制，去圓潤 AI 卡片感） */
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --shadow-none: none;
+  --shadow-flat: 0 1px 0 rgba(24, 24, 27, 0.05);
+  --shadow-modal: 0 12px 32px rgba(24, 24, 27, 0.18);
+
+  --topbar-bg: #ffffff;
+  --hero-bg: #1c2430;
+  --hero-ink: #f4f4f1;
+  --hero-sub: #c6cdd6;
+  --hero-line: #344154;
+
+  --radar-grid: #d4d4d8;
+  --radar-label: #3f3f46;
+  --radar-fill: rgba(29, 66, 120, 0.16);
+  --radar-stroke: #1d4278;
+}
+
+/* ==================== 夜間模式（深色石板底色，零純黑刺眼感） ==================== */
+[data-theme="dark"] {
+  --bg-page: #101216;
+  --bg-surface: #171a20;
+  --bg-subtle: #1e222a;
+  --bg-muted: #262b35;
+  --bg-hover: #242a34;
+
+  --ink: #e8eaed;
+  --ink-2: #b8bec8;
+  --ink-3: #868e9c;
+  --ink-inverse: #101216;
+
+  --border: #2a303b;
+  --border-strong: #3b4352;
+  --border-dark: #4b5568;
+
+  --accent: #6ea0e8;
+  --accent-hover: #8bb4ef;
+  --accent-soft: #1b2638;
+  --accent-border: #334d73;
+
+  --ok: #5bbd8a;
+  --ok-bg: #14261d;
+  --ok-border: #25523b;
+
+  --warn: #e0b05c;
+  --warn-bg: #272013;
+  --warn-border: #59441e;
+
+  --danger: #e07675;
+  --danger-bg: #291617;
+  --danger-border: #5e2c2d;
+
+  --slot-req-bg: #23201a;
+  --slot-req-border: #b39869;
+  --slot-req-ink: #e8dfc8;
+
+  --slot-elec-bg: #182333;
+  --slot-elec-border: #6ea0e8;
+  --slot-elec-ink: #d4e4fa;
+
+  --slot-ext-bg: #16261e;
+  --slot-ext-border: #5bbd8a;
+  --slot-ext-ink: #ccebd9;
+
+  --slot-ge-bg: #221e2b;
+  --slot-ge-border: #9f8bc2;
+  --slot-ge-ink: #e0d6f0;
+
+  --slot-pending-bg: #292112;
+  --slot-pending-border: #e0b05c;
+  --slot-pending-ink: #f2ddb6;
+
+  --shadow-flat: 0 1px 0 rgba(0, 0, 0, 0.35);
+  --shadow-modal: 0 14px 40px rgba(0, 0, 0, 0.55);
+
+  --topbar-bg: #14171c;
+  --hero-bg: #151922;
+  --hero-ink: #eef0f4;
+  --hero-sub: #a6b0bf;
+  --hero-line: #2d3544;
+
+  --radar-grid: #343b48;
+  --radar-label: #c4cad4;
+  --radar-fill: rgba(110, 160, 232, 0.2);
+  --radar-stroke: #6ea0e8;
+}
