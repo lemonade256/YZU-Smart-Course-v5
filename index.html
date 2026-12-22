@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>元智大學智慧選課系統 v5.0 | YZU Smart Course</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- 模組化分離 CSS（設計變數 / 基礎與導覽 / 找課與登入 / 互動課表 / 審核與手機版 RWD） -->
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/catalog.css" />
+  <link rel="stylesheet" href="css/timetable.css" />
+  <link rel="stylesheet" href="css/audit.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+  <!-- ==================== 1. 全校各系快速登入畫面（六大學院 21 組帳號） ==================== -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-shell">
+      <div class="login-hero">
+        <div>
+          <div class="login-hero-top">
+            <span class="hero-kicker">YZU SMART COURSE / v5.0</span>
+            <button type="button" class="btn btn-xs" data-theme-toggle>切換夜間模式</button>
+          </div>
+          <h1>元智大學智慧選課系統<br />115 學年度大學部</h1>
+          <p>
+            完整收錄 1151（808 門）與 1152（824 門）全校 28 個院系真實開課資料。採方正低彩度介面、夜間深色模式、全校各系快速登入與完整手機操作體驗。
+          </p>
+          <ul class="hero-spec-list">
+            <li><strong>全校六大學院 19 系所帳號齊全</strong><span>每位學生帳號均預載該系真實 1151 零衝堂課表，切換即體驗。</span></li>
+            <li><strong>分類導覽＋互動課表五大工具分頁</strong><span>課程總覽、推薦、收藏歸入「課程選單」；課表工具分頁檢視不雜亂。</span></li>
+            <li><strong>電機乙組三層學分規則引擎</strong><span>主修三選一、跨學程補足、外系必修黃框待核准與衝名自動判定。</span></li>
+            <li><strong>電腦／手機雙端可用</strong><span>支援夜間模式、復原上一步、手機底部導覽與單日條列課表。</span></li>
+          </ul>
+        </div>
+        <div class="login-hero-footer">
+          <span>版本：v5.0（v1～v4 皆已獨立封存）</span>
+          <button type="button" class="btn btn-xs" data-open-guide>查看改版說明</button>
+        </div>
+      </div>
+
+      <div class="login-form-panel">
+        <div>
+          <div class="login-form-head">
+            <div>
+              <h2>選擇系所快速登入</h2>
+              <p class="login-sub">依學院切換，點選任一學系或教師帳號即可免密碼進入：</p>
+            </div>
+            <button type="button" class="btn btn-sm" data-open-guide>使用說明與改版對照</button>
+          </div>
+
+          <div class="college-tabs" id="loginCollegeTabs" style="margin-top:12px;"></div>
+          <div class="quick-role-grid" id="quickRoleGrid" style="margin-top:10px;"></div>
+        </div>
+
+        <form id="manualLoginForm" class="manual-login-box">
+          <div class="manual-login-row">
+            <div class="form-group" style="margin:0;">
+              <label for="loginAccount">或手動輸入示範學號／教師編號</label>
+              <input id="loginAccount" class="input" type="text" placeholder="如 s1131208、s1142104、t09821" value="s1131208" autocomplete="off" />
+              <small class="form-hint">展示模式不連線校務 Portal，僅接受本頁列出的示範帳號，不會驗證真實密碼。</small>
+            </div>
+            <button type="submit" class="btn btn-primary">進入系統</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 主系統工作台 ==================== -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-area">
+          <div class="brand-mark">YZU</div>
+          <div>
+            <div class="brand-title">
+              元智智慧選課系統
+              <button type="button" class="version-link" data-open-guide title="檢視 v5.0 改版說明">v5.0</button>
+            </div>
+            <div class="brand-subtitle" id="termSubtitle">1151 (2026F)</div>
+          </div>
+        </div>
+
+        <div class="topbar-tools">
+          <select id="termSelector" class="select term-select"></select>
+          <div id="creditStatusPill" class="credit-pill"></div>
+          <select id="quickAccountSwitch" class="select" style="width:auto; max-width:190px; padding:5px 8px; font-size:12px;"></select>
+          <div class="user-chip" id="userChip"></div>
+          <button id="undoActionBtn" type="button" class="btn btn-sm" disabled>復原</button>
+          <button type="button" class="btn btn-sm" data-theme-toggle>切換夜間模式</button>
+          <button type="button" class="btn btn-sm" data-open-guide>使用說明</button>
+          <button id="logoutBtn" type="button" class="btn btn-sm">登出</button>
+        </div>
+      </div>
+
+      <!-- 主分類導覽列（四大類清楚分群） -->
+      <nav class="nav-primary-bar" aria-label="主導覽">
+        <div class="nav-primary-inner">
+          <button type="button" class="nav-group-btn active" data-group="courses">
+            課程選單 <span class="nav-count" id="catalogCountBadge">0</span>
+          </button>
+          <button type="button" class="nav-group-btn" data-group="timetable">
+            互動課表 <span class="nav-count" id="timetableCountBadge">0</span>
+          </button>
+          <button type="button" class="nav-group-btn" data-group="audit">
+            學分審核
+          </button>
+          <button type="button" class="nav-group-btn" data-group="manage">
+            管理與工具
+          </button>
+        </div>
+      </nav>
+
+      <!-- 次級子選單列（依主分類動態切換） -->
+      <div id="navSubBar" class="nav-sub-bar">
+        <div id="navSubInner" class="nav-sub-inner"></div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- ==================== 視圖 1A：全校課程總覽 ==================== -->
+      <section id="view-catalog" class="view-section">
+        <div class="catalog-layout">
+          <div>
+            <div class="panel" style="margin-bottom:14px;">
+              <div class="panel-header" style="margin-bottom:10px; padding-bottom:9px;">
+                <div>
+                  <div class="panel-title">全校課程總覽與篩選</div>
+                  <div class="panel-subtitle">按鍵盤 <code>/</code> 可快速搜尋；外系必修自動檢測本系必修衝名，衝堂提供一鍵換班</div>
+                </div>
+              </div>
+
+              <div style="margin-bottom:8px;">
+                <input id="searchInput" class="input" type="text" placeholder="搜尋課名、課號 (EEB303 / CS203)、老師、微學程或英文課名..." />
+              </div>
+
+              <button id="mobileFilterToggleBtn" type="button" class="btn btn-sm filter-toggle-mobile">展開篩選條件（系所／年級／屬性）</button>
+
+              <div id="catalogFilterCollapsible" class="filter-collapsible mobile-collapsed">
+                <div class="filter-grid-v5">
+                  <select id="deptFilter" class="select"></select>
+                  <select id="gradeFilter" class="select">
+                    <option value="ALL">全部年級</option>
+                    <option value="1">1 年級</option>
+                    <option value="2">2 年級</option>
+                    <option value="3">3 年級</option>
+                    <option value="4">4 年級</option>
+                  </select>
+                  <select id="trackFilter" class="select">
+                    <option value="ALL">全部學程／修別</option>
+                    <optgroup label="電機乙組三大學程">
+                      <option value="telecom">A. 電信工程學程</option>
+                      <option value="smartinfo">B. 智慧資訊學程</option>
+                      <option value="rf">C. 高頻技術學程</option>
+                    </optgroup>
+                    <optgroup label="通識向度">
+                      <option value="ge:人文藝術">通識－人文藝術</option>
+                      <option value="ge:社會科學">通識－社會科學</option>
+                      <option value="ge:自然與科技">通識－自然與科技</option>
+                    </optgroup>
+                    <optgroup label="修別">
+                      <option value="cat:dept_req">系必修</option>
+                      <option value="cat:college">院必修</option>
+                      <option value="cat:prof_elec">專業選修</option>
+                      <option value="cat:common">共同必修／體育</option>
+                      <option value="cat:free_elec">外系／探索／AI聯盟</option>
+                    </optgroup>
+                  </select>
+                  <select id="attrFilter" class="select">
+                    <option value="ALL">全部屬性</option>
+                    <option value="EMI">英語授課 (EMI)</option>
+                    <option value="AI">AI／程式／資料科學</option>
+                    <option value="微學程">跨領域微學程</option>
+                    <option value="網路授課">網路授課</option>
+                    <option value="外系必修">外系必修（測試衝名）</option>
+                    <option value="大二起擋修">大二以上擋修</option>
+                    <option value="超額抽籤">額滿／超額抽籤</option>
+                  </select>
+                  <select id="eligFilter" class="select">
+                    <option value="ALL">全部資格</option>
+                    <option value="OK">可直接選</option>
+                    <option value="WARN">條件提醒／待核准</option>
+                    <option value="BLOCK">受限擋修</option>
+                  </select>
+                </div>
+
+                <div class="quick-chips" id="catalogQuickChips">
+                  <button class="chip-btn" data-chip="myDeptOnly" type="button">只看本系</button>
+                  <button class="chip-btn" data-chip="noEarly" type="button">排除早八</button>
+                  <button class="chip-btn" data-chip="noEvening" type="button">排除夜間</button>
+                  <button class="chip-btn" data-chip="noConflict" type="button">僅看無衝堂</button>
+                  <button class="chip-btn" data-chip="hasSeat" type="button">尚有餘額</button>
+                  <button class="chip-btn" data-chip="noExam" type="button">無期末筆試</button>
+                  <button class="chip-btn" data-chip="reset" type="button">重設篩選</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="externalRequiredToastBox" class="hidden" style="margin-bottom:12px;"></div>
+            <div class="catalog-stats-bar" id="catalogStatsBar"></div>
+            <div id="courseList" class="course-list"></div>
+            <div id="paginationBar" class="pagination-bar"></div>
+          </div>
+
+          <aside class="side-panel">
+            <div class="panel">
+              <div class="panel-header" style="margin-bottom:9px; padding-bottom:8px;">
+                <div>
+                  <div class="panel-title" style="font-size:14.5px;">目前編輯課表</div>
+                  <div class="panel-subtitle" id="sideTermHint">1151 (2026F)</div>
+                </div>
+              </div>
+              <div class="plan-switcher-pills" id="sidePlanSwitcher" style="margin-bottom:9px;"></div>
+              <div id="sideCreditSummary" style="margin-bottom:9px;"></div>
+              <div id="sideSelectedList"></div>
+              <button type="button" class="btn btn-primary btn-full btn-sm" style="margin-top:8px;" onclick="window.YZU_V5.MAIN.navigate('timetable', 'timetable')">前往互動課表與工具</button>
+            </div>
+            <div class="panel" id="sideThreeTierSummary"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 視圖 1B：偏好推薦與自動排課 ==================== -->
+      <section id="view-recommend" class="view-section hidden">
+        <div class="rec-header-box">
+          <h2>關鍵字與偏好推薦・一鍵自動排課</h2>
+          <p>輸入技術領域、課名或關鍵字（如 AI、Python、通訊、天線、日語、經典選讀），從全校 1,632 門課排序推薦並生成主力＋備用課表。</p>
+          <div class="rec-search-row">
+            <input id="aiKeywordInput" class="input" type="text" placeholder="輸入關鍵字（如 AI、通訊、嵌入式、天線、英文、日語）..." />
+            <button id="aiRunBtn" type="button" class="btn btn-primary">分析推薦</button>
+            <button id="aiAutoPlanBtn" type="button" class="btn">一鍵生成 3 組課表方案</button>
+          </div>
+          <div class="pref-toggle-group" id="aiPrefGroup">
+            <button class="pref-toggle active" data-pref="eligibleOnly" type="button">僅無擋修</button>
+            <button class="pref-toggle active" data-pref="noConflict" type="button">避開衝堂</button>
+            <button class="pref-toggle" data-pref="noEarly" type="button">拒絕早八</button>
+            <button class="pref-toggle" data-pref="freeFriday" type="button">週五空堂</button>
+            <button class="pref-toggle active" data-pref="prioritizeTrack" type="button">優先本系與學程</button>
+            <button class="pref-toggle" data-pref="noExam" type="button">無期末筆試</button>
+            <button class="pref-toggle" data-pref="hasSeat" type="button">尚有餘額</button>
+          </div>
+        </div>
+        <div id="aiAutoPlanResult" class="hidden" style="margin-bottom:14px;"></div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">個人化推薦清單</div>
+              <div class="panel-subtitle" id="aiRecSummary"></div>
+            </div>
+          </div>
+          <div class="ai-rec-grid" id="aiRecGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 視圖 1C：稍後再看（收藏夾） ==================== -->
+      <section id="view-bookmarks" class="view-section hidden">
+        <div class="panel" style="margin-bottom:14px;">
+          <div class="panel-header" style="margin-bottom:0; padding-bottom:0; border-bottom:none;">
+            <div>
+              <div class="panel-title">稍後再看（收藏夾）</div>
+              <div class="panel-subtitle">集中檢視與比較您在課程總覽收藏的候選課程，隨時一鍵加入課表</div>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="window.YZU_V5.MAIN.navigate('courses', 'catalog')">返回全校課程總覽</button>
+          </div>
+        </div>
+        <div id="bookmarksContainer"></div>
+      </section>
+
+      <!-- ==================== 視圖 2：互動課表與分類工具面板 ==================== -->
+      <section id="view-timetable" class="view-section hidden">
+        <div class="panel" style="margin-bottom:14px;">
+          <div class="timetable-toolbar">
+            <div class="timetable-toolbar-group" id="mainPlanSwitcher"></div>
+            <div class="timetable-toolbar-group">
+              <div id="timetableAlertBox"></div>
+              <button id="mobileModeToggleBtn" type="button" class="btn btn-sm">手機單日條列</button>
+              <button id="exportPngBtn" type="button" class="btn btn-primary btn-sm">匯出 PNG</button>
+              <button id="toggleEveningBtn" type="button" class="btn btn-sm">展開夜間 11-13 節</button>
+              <button id="addPlanBtn" type="button" class="btn btn-sm">新增空白備案</button>
+              <button id="clonePlanBtn" type="button" class="btn btn-sm">複製方案</button>
+              <button id="clearPlanBtn" type="button" class="btn btn-danger btn-sm">清空</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="timetable-workspace">
+          <!-- 左側：週課表網格／手機單日模式＋無固定節次托盤 -->
+          <div class="panel" id="timetableExportCapture">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <div>
+                <strong id="capturePlanHeading" style="font-size:15px;">週課表預覽</strong>
+                <span id="friendCompareBadge" class="tag ok hidden" style="margin-left:6px;">雙人比對中</span>
+              </div>
+              <span style="font-size:11.5px; color:var(--ink-3);">點空白格可反向找課；點課塊看課綱</span>
+            </div>
+
+            <div id="timetableGridWrap" class="timetable-wrap">
+              <table class="timetable" id="timetableGrid"></table>
+            </div>
+            <div id="mobileDayView" class="mobile-day-view"></div>
+            <div id="unscheduledTray" class="unscheduled-tray hidden"></div>
+          </div>
+
+          <!-- 右側：分類分頁工具箱（空堂補課／避雷雷達／落選備援／分享比對／多方案比較） -->
+          <div class="panel" id="timetableToolCard">
+            <div class="tool-tabs-bar" id="timetableToolTabs"></div>
+            <div id="timetableToolPanelBody"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 視圖 3：三層式選修規則引擎與歷年畢業審核 ==================== -->
+      <section id="view-audit" class="view-section hidden">
+        <div id="threeTierEngineSection" class="panel" style="margin-bottom:16px;">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">電機工程學系乙組（312）：三層式選修學分規則引擎</div>
+              <div class="panel-subtitle">即時連動歷年已修紀錄與本學期課表，檢核主修學程、跨學程補足與外系必修衝名</div>
+            </div>
+            <span class="tag primary">規則引擎運作中</span>
+          </div>
+          <div class="tier-grid" id="threeTierGrid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">大學部 128 學分畢業審核＆歷年院系沿革（90～115 學年度）</div>
+              <div class="panel-subtitle">完整支援 106 學年前通訊工程 (307)、管理學院 (505) 分流與 113 學年新設護理學系 (A11)</div>
+            </div>
+          </div>
+          <div class="audit-controls">
+            <div class="form-group" style="margin:0;"><label>學院</label><select id="auditCollegeSelect" class="select"></select></div>
+            <div class="form-group" style="margin:0;"><label>學系／分組</label><select id="auditDeptSelect" class="select"></select></div>
+            <div class="form-group" style="margin:0;"><label>入學學年度（90～115）</label><select id="auditYearSelect" class="select"></select></div>
+            <div class="form-group" style="margin:0;">
+              <label>目前年級</label>
+              <select id="auditGradeSelect" class="select">
+                <option value="1">大一（16～25 學分）</option>
+                <option value="2">大二（16～25 學分）</option>
+                <option value="3">大三（16～25 學分）</option>
+                <option value="4">大四（9～25 學分）</option>
+              </select>
+            </div>
+          </div>
+          <div id="auditHistoryBanner"></div>
+          <div class="stats-row" id="auditStatsRow"></div>
+          <div id="auditCategoryProgress"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 視圖 4A：教師開課管理 ==================== -->
+      <section id="view-teacher" class="view-section hidden">
+        <div class="panel" style="margin-bottom:14px;">
+          <div class="panel-header" style="margin-bottom:10px;">
+            <div>
+              <div class="panel-title">教師開課與名額即時管理</div>
+              <div class="panel-subtitle">修改人數上限、限修年級、Office Hour 或評分比例後即時同步學生端</div>
+            </div>
+          </div>
+          <div id="teacherNoticeBox"></div>
+        </div>
+        <div class="teacher-grid" id="teacherCourseGrid"></div>
+      </section>
+
+      <!-- ==================== 視圖 4B：資料備份與重設 ==================== -->
+      <section id="view-datatools" class="view-section hidden">
+        <div id="dataToolsContainer"></div>
+      </section>
+    </main>
+
+    <!-- 手機版固定底部導覽列 -->
+    <nav class="mobile-bottom-nav" aria-label="手機底部導覽">
+      <button type="button" class="mobile-nav-btn active" data-group="courses">
+        <span>課程</span><span class="mobile-nav-sub">總覽／推薦</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-group="timetable">
+        <span>課表</span><span class="mobile-nav-sub">空堂／雷達</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-group="audit">
+        <span>審核</span><span class="mobile-nav-sub">三層／128</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-group="manage">
+        <span>更多</span><span class="mobile-nav-sub">教師／備份</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== 3. 衝堂一鍵換班彈窗 ==================== -->
+  <div id="conflictSwapModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="tag danger">衝堂偵測與解套</span>
+          <h3 id="swapModalTitle" style="font-size:17px; margin-top:5px;">偵測到時段重疊</h3>
+        </div>
+        <button id="closeSwapModalBtn" type="button" class="btn btn-sm">關閉</button>
+      </div>
+      <div id="swapModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 使用說明彈窗（含 v5 操作變動說明與 FAQ） ==================== -->
+  <div id="guideModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="tag primary">YZU Smart Course v5.0</span>
+          <h3 style="font-size:17px; margin-top:4px;">使用說明與改版操作對照</h3>
+        </div>
+        <button id="closeGuideBtn" type="button" class="btn btn-sm">關閉</button>
+      </div>
+      <div id="guideTabs" class="guide-tabs"></div>
+      <div id="guideBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. 雙語課綱側邊抽屜 ==================== -->
+  <div id="syllabusDrawer" class="drawer-backdrop hidden">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <div id="drawerCodeBadges" class="course-code-row"></div>
+          <h2 id="drawerTitle" style="font-size:18px; margin-top:4px;"></h2>
+          <div id="drawerSub" style="font-size:12px; color:var(--ink-3); margin-top:2px;"></div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+          <button id="closeDrawerBtn" type="button" class="btn btn-sm">關閉</button>
+          <div class="lang-toggle" id="drawerLangToggle">
+            <button type="button" data-lang="zh" class="active">中文課綱</button>
+            <button type="button" data-lang="en">English</button>
+          </div>
+        </div>
+      </div>
+      <div id="drawerContent" style="display:flex; flex-direction:column; gap:11px;"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- 模組化分離 JavaScript（直接支援 file:// 與手機瀏覽器免建置執行） -->
+  <script src="js/courses_data.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/timetable.js"></script>
+  <script src="js/audit.js"></script>
+  <script src="js/teacher.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
